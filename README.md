@@ -137,6 +137,10 @@ npm test            # adapter tests (test/), then upstream's suite (upstream/tes
 npm run patches:check
 ```
 
+CI (typecheck, lint, build, adapter tests on Node 22 and 24; upstream's suite and `patches:check` on Node 24) is
+defined in `ci/github-actions.yml`. To turn it on, move it to `.github/workflows/ci.yml` (pushing workflow files needs
+a token with the `workflow` scope).
+
 Layout:
 
 - `upstream/`: pi-web-access at the commit in `UPSTREAM.json`, plus `patches/`. Don't edit it directly; see `SYNC.md`.

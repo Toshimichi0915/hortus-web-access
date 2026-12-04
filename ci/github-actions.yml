@@ -1,3 +1,7 @@
+# GitHub Actions CI. To enable it, move this file to .github/workflows/ci.yml:
+#   git mv ci/github-actions.yml .github/workflows/ci.yml
+# (It ships here because the token that pushed the initial commits had no `workflow` scope.)
+
 name: CI
 
 on:
