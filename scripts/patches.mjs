@@ -55,7 +55,11 @@ if (command === "apply") {
     execFileSync("git", ["init", "--quiet"], { cwd: pristine });
     apply(pristine);
     rmSync(join(pristine, ".git"), { recursive: true, force: true });
-    execFileSync("git", ["diff", "--no-index", "--exit-code", "--stat", pristine, join(root, "upstream")], {
+    // the vendored tree without what builds and test runs leave in it (dist/, the node_modules link)
+    const vendored = join(tmp, "vendored");
+    const ours = join(root, "upstream");
+    cpSync(ours, vendored, { recursive: true, filter: (src) => !EXCLUDED.some((x) => src === join(ours, x)) });
+    execFileSync("git", ["diff", "--no-index", "--exit-code", "--stat", pristine, vendored], {
       stdio: "inherit",
     });
     console.log(`upstream/ matches ${meta.repo}@${meta.commit.slice(0, 12)} + ${patches().length} patch(es)`);

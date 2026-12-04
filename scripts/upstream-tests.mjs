@@ -3,7 +3,7 @@
 // `npm test` does. Tests of upstream's npm packaging and release scripts are skipped: they check the pi package, which
 // this repo doesn't publish (see SYNC.md). Extra arguments are passed to `node --test` (e.g. a file name filter).
 import { spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +22,11 @@ const files = readdirSync(join(upstream, "test"))
   .filter((f) => !filter.length || filter.some((x) => f.includes(x)))
   .sort()
   .map((f) => join("test", f));
+
+// upstream's tests expect its dependencies in upstream/node_modules (mcp-server.test.mjs links them for its built bin):
+// they are this repo's, so link them there (git-ignored, and left out by patches:check)
+const modules = join(upstream, "node_modules");
+if (!existsSync(modules)) symlinkSync(join("..", "node_modules"), modules, "dir");
 
 for (const [file, why] of Object.entries(SKIPPED)) console.log(`# skipped ${file}: ${why}`);
 const result = spawnSync(process.execPath, ["--import", "./test/isolate-env.mjs", "--test", ...flags, ...files], {

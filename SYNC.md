@@ -63,9 +63,14 @@ Build-time adjustments that are not patches (in `scripts/build.mjs`):
 ## Upstream test status
 
 `npm run test:upstream` runs upstream's own suite against `upstream/`. Two files are skipped (they pack and publish
-the pi npm package). In environments without a resolvable `localhost` (some sandboxes), the curator server tests that
-connect to `localhost` fail; they pass on GitHub Actions. The Brave rate-limit tests depend on timers and can be
-flaky under load, as they are upstream.
+the pi npm package). CI runs it on Node 24 with `--test-concurrency=2`, as upstream's CI does: on Node 22,
+`brave-rate-limit.test.mjs` fails from "a queued operation respects its caller deadline" on (the same with an
+untouched upstream checkout). In environments without a resolvable `localhost` (some sandboxes), the curator server
+tests that connect to `localhost` fail too; they pass on GitHub Actions.
+
+The `@earendil-works/*` dev dependencies (pi itself, needed only by upstream's tests) are pinned with `overrides` in
+`package.json` to the versions in upstream's lockfile: newer transitive versions break `pi-coding-agent` 1.0.4's
+imports. Update them to upstream's lockfile on each sync.
 
 ## Log
 
