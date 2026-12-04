@@ -1,0 +1,16 @@
+diff --git a/utils.ts b/utils.ts
+index fd0affd..8bb6891 100644
+--- a/utils.ts
++++ b/utils.ts
+@@ -32,6 +32,11 @@ export function getWebSearchConfigDir(): string {
+ 	return cachedWebSearchConfigDir = agentDir;
+ }
+ 
++/** hortus-web-access: the host adapter picks the config directory before other modules read it. */
++export function setWebSearchConfigDir(dir: string | undefined): void {
++	cachedWebSearchConfigDir = dir;
++}
++
+ export function getWebSearchConfigPath(): string {
+ 	return join(getWebSearchConfigDir(), "web-search.json");
+ }

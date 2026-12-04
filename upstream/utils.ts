@@ -32,6 +32,11 @@ export function getWebSearchConfigDir(): string {
 	return cachedWebSearchConfigDir = agentDir;
 }
 
+/** hortus-web-access: the host adapter picks the config directory before other modules read it. */
+export function setWebSearchConfigDir(dir: string | undefined): void {
+	cachedWebSearchConfigDir = dir;
+}
+
 export function getWebSearchConfigPath(): string {
 	return join(getWebSearchConfigDir(), "web-search.json");
 }
