@@ -149,8 +149,8 @@ Layout:
   `src/shims/`: stand-ins for pi packages, wired in by `scripts/build.mjs`.
 - `test/`: adapter tests (`@hortus/core/testing`, `@hortus/cli/testing`); no live network or real keys.
 
-Upstream changes are synced by a scheduled job that opens `sync/upstream-*` pull requests; `SYNC.md` has the procedure
-and a log of what could not be ported.
+Upstream changes are synced by a scheduled job that commits directly to `main` (or pushes a `sync/upstream-*` branch
+when checks fail); `SYNC.md` has the procedure and a log of what could not be ported.
 
 ## License
 

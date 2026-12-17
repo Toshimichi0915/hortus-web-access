@@ -5,8 +5,9 @@ runs it under hortus through the adapter in `src/`. `UPSTREAM.json` records the 
 A sync moves `upstream/` to a newer upstream commit, re-applies `patches/`, and adapts `src/` where upstream's use of
 the pi API changed.
 
-The scheduled sync (`pi-web-access-upstream-sync`) follows this procedure and opens a `sync/upstream-<date>` pull
-request. It never merges by itself.
+The scheduled sync (`pi-web-access-upstream-sync`) follows this procedure. When every check passes it commits
+directly to `main` and pushes; only when a check fails does it push to a `sync/upstream-<date>` branch instead. It never
+opens pull requests.
 
 ## Layout rules
 
@@ -58,7 +59,8 @@ Build-time adjustments that are not patches (in `scripts/build.mjs`):
    that test upstream's npm packaging go into `SKIPPED` in `scripts/upstream-tests.mjs`, with the reason.
 8. Log the sync below: the commit range, what was adapted, and anything that could not be ported, with the reason.
    Never drop an upstream feature silently: list it here and in the README's "Differences from pi".
-9. Open a pull request from `sync/upstream-<YYYY-MM-DD>` summarizing the upstream changes and the adaptations.
+9. Commit to `main` and push, with a message summarizing the upstream changes and the adaptations. If a check failed,
+   push to `sync/upstream-<YYYY-MM-DD>` instead (no pull request).
 
 ## Upstream test status
 
