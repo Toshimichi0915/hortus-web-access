@@ -74,6 +74,13 @@ imports. Update them to upstream's lockfile on each sync.
 
 ## Log
 
+### 2026-12-17: 0.48.0 (unreleased), `4427fb2044adcd176ced091dc82ff787f3b039ff..829507ffa6afb3c9ca78d0bc4dc53e3162a51476`
+
+Upstream changes: `get_search_content`'s `limit` description now states the cap (#732), a JSON-encoded array passed
+as a `findText` string gets an explanatory error (#740), and the demo video is no longer in upstream's npm `files`
+(#772; it was already excluded here). Patch `0001` applied unchanged. No new pi API use, dependencies, tools,
+commands, shortcuts or credentials, so `src/` needed no changes; the version stays 0.48.0. Nothing left unported.
+
 ### 2026-12-04: initial port, 0.48.0 (`4427fb2044adcd176ced091dc82ff787f3b039ff`)
 
 Vendored upstream at v0.48.0 with one patch (`0001`). Not ported, or ported with limits (see the README for the
