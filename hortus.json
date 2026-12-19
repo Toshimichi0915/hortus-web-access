@@ -1,6 +1,6 @@
 {
   "name": "web-access",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "entrypoint": "dist/index.js",
   "dependencies": {
     "@hortus/cli": ">=4.0.0"

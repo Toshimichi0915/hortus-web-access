@@ -21,6 +21,8 @@ export interface PiModel {
   contextWindow: number;
   maxTokens: number;
   reasoning: boolean;
+  /** pi's per-model thinking levels; upstream clamps requested levels to the ones this map doesn't null out */
+  thinkingLevelMap?: Partial<Record<"off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max", string | null>>;
   cost: { input: number; output: number; cacheRead: number; cacheWrite: number };
   [ENTRY]: string;
 }
@@ -196,7 +198,7 @@ export interface PiModelRegistry {
   >;
   getProviderAuth(
     name: string,
-  ): Promise<{ auth: { apiKey?: string }; env?: Record<string, string | undefined> } | undefined>;
+  ): Promise<{ auth: { apiKey?: string; baseUrl?: string }; env?: Record<string, string | undefined> } | undefined>;
   streamSimple(
     model: PiModel,
     context: { systemPrompt?: string; messages: { role: string; content: unknown }[] },
@@ -243,7 +245,10 @@ export async function buildRegistry(ctx: RegistryCtx): Promise<RegistrySnapshot>
       input: info?.images === false ? ["text"] : ["text", "image"],
       contextWindow: info?.contextWindow ?? 0,
       maxTokens: info?.maxOutput ?? 0,
-      reasoning: false,
+      // upstream clamps thinking levels itself (summary-review.ts `resolveThinkingLevel`); hortus fits the effort to the
+      // model per request (`fitEffort`), so every level is declared available and passes through unchanged
+      reasoning: true,
+      thinkingLevelMap: { xhigh: "xhigh", max: "max" },
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       [ENTRY]: entry.name,
     }) satisfies PiModel;
@@ -320,7 +325,9 @@ export async function buildRegistry(ctx: RegistryCtx): Promise<RegistrySnapshot>
       };
     },
     async getProviderAuth(name) {
-      const secret = (await ctx.secrets.get(name).catch(() => undefined)) as Record<string, unknown> | undefined;
+      // a pi provider name (`deepseek`) may label an entry named otherwise
+      const entryName = entryOf(name)?.name ?? name;
+      const secret = (await ctx.secrets.get(entryName).catch(() => undefined)) as Record<string, unknown> | undefined;
       const str = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined);
       const env = (secret?.env && typeof secret.env === "object" ? secret.env : {}) as Record<string, string>;
       if (name === "cloudflare-workers-ai") {
@@ -335,7 +342,9 @@ export async function buildRegistry(ctx: RegistryCtx): Promise<RegistrySnapshot>
           ? { auth: { apiKey: str(secret?.apiKey) }, env: { ...env, CLOUDFLARE_GATEWAY_ID: gatewayId } }
           : undefined;
       }
-      return secret ? { auth: { apiKey: str(secret.apiKey) }, env } : undefined;
+      // the endpoint goes along, so upstream can refuse to send a key to another host (DeepSeek checks it)
+      const baseUrl = str(secret?.endpoint);
+      return secret ? { auth: { apiKey: str(secret.apiKey), ...(baseUrl ? { baseUrl } : {}) }, env } : undefined;
     },
     streamSimple(model, context, options = {}) {
       return {

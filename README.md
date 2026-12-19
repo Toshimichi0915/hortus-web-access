@@ -1,7 +1,7 @@
 # hortus-web-access
 
 Web search, page fetching, GitHub, PDF, YouTube and local video tools for [hortus](https://github.com/Toshimichi0915/hortus):
-a port of [pi-web-access](https://github.com/nicobailon/pi-web-access) (v0.48.0, MIT) by Nico Bailon.
+a port of [pi-web-access](https://github.com/nicobailon/pi-web-access) (v0.49.0, MIT) by Nico Bailon.
 
 Upstream's code is vendored nearly unchanged in `upstream/` and runs on hortus through an adapter in `src/` that
 implements the parts of pi's extension API it uses. Upstream's own documentation (`upstream/README.md`, `upstream/docs/`)
@@ -74,6 +74,7 @@ Upstream reuses pi's model logins. Here those come from hortus's provider entrie
 | --- | --- | --- |
 | OpenAI web search with your ChatGPT/Codex login or OpenAI key | `/login`, `openai-codex` | an `openai` / `openai-responses` entry (named `openai`, or pointing at `api.openai.com`; `chatgpt.com/backend-api/codex` endpoints count as `openai-codex`) |
 | xAI search with your Grok login | `xai` provider | an entry named `xai` or with endpoint `https://api.x.ai/...` |
+| DeepSeek search and fetch with your DeepSeek login | `/login deepseek` | an entry named `deepseek` or with endpoint `https://api.deepseek.com/...` (a `deepseek`-type entry's key also works as `DEEPSEEK_API_KEY`) |
 | Kimi search | `/login kimi-coding` | an entry with `"type": "kimi"` (or named `kimi-coding`) and `apiKey` |
 | Summaries, answer mode, query rewrite (`summaryModel`, `fetch.answerModel`, `queryRewriteModel`) | pi's model registry | `ctx.complete` on any configured provider. Write models as `<secrets.json entry>/<model id>`, or `current` for the session's model |
 | Extract mode (Cloudflare Workers AI) | pi's `cloudflare-workers-ai` provider | a `cloudflare-workers-ai` entry with `apiKey` and `accountId` (or `CLOUDFLARE_API_KEY` / `CLOUDFLARE_ACCOUNT_ID`) |
@@ -86,7 +87,8 @@ Unchanged: Gemini API keys and ADC (`gcloud auth application-default login`), Ge
 | Feature | Status |
 | --- | --- |
 | `web_search`: every provider, `all`, provider lists, routing and fallbacks, recency and domain filters, `includeContent` | Ported |
-| `fetch_content`: readable / raw / answer / extract modes, GitHub repos, PRs and issues, YouTube, PDFs, local video and frames, images, RSC pages, hosted fallbacks, `authFetch` profiles, proxies | Ported |
+| `web_search`: custom search providers (`customSearchProviders`), `objective`, `exaSearchType` | Ported |
+| `fetch_content`: readable / raw / answer / extract modes, GitHub repos, PRs and issues, YouTube, PDFs (also local files and `file://`), local video and frames, custom page readers (`customFetchProviders`), images, RSC pages, hosted fallbacks, `authFetch` profiles, proxies | Ported |
 | `get_search_content`: `responseId`, paging, `findText` | Ported; stored results survive restarts (session entries replayed on resume) |
 | `source_check` | Ported |
 | `web_enable`, `toolActivation` `auto` / `dynamic` / `eager` / `none`, `toolExposure: "deferred"` | Adapted: hortus run tool lists; `deferred` = hortus `codemode` exposure. See differences |

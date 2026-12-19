@@ -1,6 +1,6 @@
 {
   "name": "hortus-web-access",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "private": true,
   "description": "Web search, URL fetching, GitHub, PDF, YouTube and video tools for hortus: a port of pi-web-access",
   "type": "module",

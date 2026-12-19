@@ -76,6 +76,39 @@ imports. Update them to upstream's lockfile on each sync.
 
 ## Log
 
+### 2026-12-19: 0.49.0, `829507ffa6afb3c9ca78d0bc4dc53e3162a51476..33ee3567650038168ddca0ecaa42e8177eaec29a`
+
+Upstream changes (v0.49.0 release): custom page readers (`customFetchProviders`, new `custom-fetch.ts` and the shared
+`custom-provider-request.ts`), local PDF files in `fetch_content` (path or `file://`), Exa `exaSearchType` and Keenable
+ranking by `objective`, DeepSeek reusing pi's DeepSeek login (`modelRegistry.getProviderAuth("deepseek")` /
+`getAll()`), Gemini Web retrying anonymously when the session is rejected, `searchRouting` moving on from an empty
+hosted answer or an unresolvable key, at most 3 concurrent `!command` credential lookups, DuckDuckGo sending a browser
+User-Agent, xAI getting today's date, raw mode returning plain-text downloads, structured results without `undefined`
+fields, empty `queries` / `findText` arrays treated as absent, clearer no-query errors, resumed pre-install sessions
+getting their web tools, and `@earendil-works/pi-ai` used only for types (thinking levels are clamped in
+`summary-review.ts` now instead of with pi-ai's `clampThinkingLevel`). Patch `0001` applied unchanged; no dependency
+changes.
+
+Adapted:
+
+- `src/models.ts`: models declare `reasoning: true` and a `thinkingLevelMap` that keeps `xhigh` / `max`, so upstream's
+  new in-file clamp passes every requested thinking level through (as the `clampThinkingLevel` shim did) and hortus
+  keeps fitting the effort per request. With pi's `reasoning: false` it would have forced every summary, rewrite and
+  answer to `off`.
+- `src/models.ts` `getProviderAuth`: resolves a pi provider name to the secrets.json entry it labels (an entry with
+  endpoint `api.deepseek.com` answers `deepseek`) and returns the entry's endpoint as `auth.baseUrl`, so upstream's
+  check that the DeepSeek key is only sent to `api.deepseek.com` works. New adapter test in `test/units.test.mjs`.
+- `src/shims/pi-ai.ts`: comment only (no value import left upstream; the alias stays as a guard).
+- README: v0.49.0, DeepSeek login row, custom search/fetch providers, local PDFs, `objective` / `exaSearchType`.
+
+No new `pi.*` / `ctx.ui.*` use, message types, tools, commands, shortcuts or credential variables (upstream removed 14
+search providers and their variables; none were in `SECRET_ENV`). Nothing left unported.
+
+Checks: typecheck, lint, build, adapter tests (34/34) and `patches:check` pass. Upstream suite on Node 22: 1527 pass,
+17 fail, 10 cancelled; exactly the same failing tests as unmodified `origin/main` in the same sandbox
+(`brave-rate-limit` on Node 22; curator/proxy tests whose `localhost` fetches fail here; two `fetch-cache-storage`
+cache-pruning tests that also fail on `origin/main` in this sandbox).
+
 ### 2026-12-17: 0.48.0 (unreleased), `4427fb2044adcd176ced091dc82ff787f3b039ff..829507ffa6afb3c9ca78d0bc4dc53e3162a51476`
 
 Upstream changes: `get_search_content`'s `limit` description now states the cap (#732), a JSON-encoded array passed

@@ -186,3 +186,30 @@ test("model registry: models from listModels and secrets, calls through ctx.comp
   assert.equal(registry.find("openai", "gpt-6")?.id, "gpt-6");
   assert.equal(registry.find("nobody", "x"), undefined);
 });
+
+test("model registry: provider auth by pi name, thinking levels pass upstream's clamp", async (t) => {
+  const { tempHome } = await import("@hortus/core/testing");
+  const secrets = {
+    ds: { type: "openai", apiKey: "ds-key", endpoint: "https://api.deepseek.com/v1" },
+    scripted: { type: "scripted", apiKey: "k1" },
+  };
+  t.after(await tempHome({ secrets }));
+  const ctx = {
+    state: {},
+    secrets: { get: async (name) => secrets[name] },
+    listModels: async () => [],
+    resolve: async () => ({ provider: "scripted", type: "scripted", model: "scripted", info: {} }),
+    complete: async () => ({ role: "assistant", text: "", toolCalls: [], usage: {} }),
+  };
+  const { registry, model } = await buildRegistry(ctx);
+  // the `ds` entry's endpoint makes it pi's `deepseek` provider; its endpoint goes along for upstream's origin check
+  assert.deepEqual(await registry.getProviderAuth("deepseek"), {
+    auth: { apiKey: "ds-key", baseUrl: "https://api.deepseek.com/v1" },
+    env: {},
+  });
+  assert.equal(await registry.getProviderAuth("nobody"), undefined);
+  // upstream's resolveThinkingLevel keeps every level for a reasoning model whose map nulls none out
+  const { resolveThinkingLevel } = await import("../upstream/summary-review.ts");
+  for (const level of ["off", "minimal", "low", "medium", "high", "xhigh", "max"])
+    assert.equal(resolveThinkingLevel(model, level), level);
+});
