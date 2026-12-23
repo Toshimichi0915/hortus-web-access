@@ -46,7 +46,7 @@ A name may contain lowercase letters, digits and `-`, and cannot be `auto`, `all
 
 ## Recipes
 
-Each recipe below was written from the built-in provider it replaces. Merge the `customSearchProviders` entry into your `web-search.json` and set the environment variable, or replace the `apiKey` value with the key itself.
+Recipes for removed built-ins were written from the provider they replace; the others follow the service's API reference. Merge the `customSearchProviders` entry into your `web-search.json` and set the environment variable, or replace the `apiKey` value with the key itself.
 
 The recipes send only the query (and a result count where the API takes one). Domain filters are applied to the returned URLs, as for every custom provider, and recency is not sent. What the built-in versions did differently:
 
@@ -303,6 +303,25 @@ Search only; page fetches through SpecStream have no recipe.
 }
 ```
 
+### context-dev
+
+```json
+{
+  "customSearchProviders": {
+    "context-dev": {
+      "url": "https://api.context.dev/v1/search",
+      "method": "POST",
+      "apiKey": "$CONTEXT_DEV_API_KEY",
+      "apiKeyHeader": "Authorization",
+      "apiKeyPrefix": "Bearer ",
+      "body": { "query": "{query}", "limit": "{count}" },
+      "results": "results",
+      "fields": { "title": "title", "url": "url", "snippet": "description" }
+    }
+  }
+}
+```
+
 ### brightdata
 
 No recipe. Bright Data's search takes a Google results URL with the query encoded inside it, plus a zone name, and a custom provider only fills in plain text. Bright Data Web Unlocker page fetches still work as before.
@@ -339,6 +358,34 @@ A read fails, and the next reader in `fetchRouting.providers` is tried, when the
   },
   "fetchRouting": {
     "providers": ["http", "keenable", "firecrawl"],
+    "allowRemoteHostedProviders": true
+  }
+}
+```
+
+### Context.dev fetch
+
+```json
+{
+  "customFetchProviders": {
+    "context-dev": {
+      "url": "https://api.context.dev/v1/web/scrape",
+      "method": "POST",
+      "apiKey": "$CONTEXT_DEV_API_KEY",
+      "apiKeyHeader": "Authorization",
+      "apiKeyPrefix": "Bearer ",
+      "body": {
+        "url": "{url}",
+        "formats": { "markdown": true },
+        "sharedParams": { "mainContentOnly": true }
+      },
+      "content": "markdown.data",
+      "title": "metadata.title",
+      "error": "markdown.error_code"
+    }
+  },
+  "fetchRouting": {
+    "providers": ["http", "context-dev"],
     "allowRemoteHostedProviders": true
   }
 }

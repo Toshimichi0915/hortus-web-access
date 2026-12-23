@@ -76,6 +76,27 @@ imports. Update them to upstream's lockfile on each sync.
 
 ## Log
 
+### 2026-12-23: 0.49.0 (unreleased), `33ee3567650038168ddca0ecaa42e8177eaec29a..6c61f34733305c11d36a37fd0201cd5f11222060`
+
+Upstream changes: keyless Exa search waits and retries up to twice when a 429 asks for a short wait, has a new
+rate-limit error that says where to get a key, and no longer retries a rate-limited filtered search without its filters
+(#781); AnySearch accepts missing or null snippets (#778); shared `recencyCutoff` / `recencyOffsetDays` helpers in
+`utils.ts` replace the per-provider copies (#784); `linkedom` `^0.16.0` to `^0.18.15`, which clears the `css-what`
+advisories (#786). Docs only: Context.dev custom-provider recipes (#779; `CONTEXT_DEV_API_KEY` appears only there, it is
+not a built-in credential) and help for "Blocked internal address" errors (#787).
+
+Adapted: `linkedom` in `package.json` and the lockfile. Patch `0001` applied unchanged, and the `@earendil-works/*`
+overrides already match upstream's lockfile. No new pi API use, message types, tools, commands, shortcuts or credential
+variables, so `src/` and the README needed no changes; the version stays 0.49.0. `linkedom` stays external in the
+bundles, and works without its optional `canvas` peer dependency. Nothing left unported.
+
+`npm audit` still reports `domutils` 3.2.2 (through `linkedom`'s `htmlparser2` 10.1.0), as before this sync; upstream's
+lockfile has the same versions.
+
+Checks: typecheck, lint, build, adapter tests (34/34) and `patches:check` pass. Upstream suite on Node 22: 1536 pass,
+17 fail, 10 cancelled; exactly the same failing tests as unmodified `origin/main` in the same sandbox (see
+2026-12-19). The 9 new upstream tests pass.
+
 ### 2026-12-19: 0.49.0, `829507ffa6afb3c9ca78d0bc4dc53e3162a51476..33ee3567650038168ddca0ecaa42e8177eaec29a`
 
 Upstream changes (v0.49.0 release): custom page readers (`customFetchProviders`, new `custom-fetch.ts` and the shared
